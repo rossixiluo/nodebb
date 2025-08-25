@@ -40,6 +40,56 @@
 							</div>
 						</div>
 
+						<!-- Residential Info Section / 业主信息 -->
+						<div class="mb-3">
+							<h5 class="mb-3 text-primary">
+								<i class="fa fa-home me-2"></i>
+								[[register:residential-info]] / 业主信息
+							</h5>
+							
+							<div class="row g-2">
+								<!-- Phase / 期 -->
+								<div class="col-4">
+									<label for="phase" class="form-label text-sm">[[register:phase]] / 期</label>
+									<select class="form-select form-select-sm" name="phase" id="phase" required>
+										<option value="">选择期数</option>
+										<option value="1">1期</option>
+										<option value="2">2期</option>
+										<option value="3">3期</option>
+									</select>
+									<span class="register-feedback text-xs text-danger" id="phase-notify" aria-live="polite"></span>
+								</div>
+								
+								<!-- Building / 号楼 -->
+								<div class="col-4">
+									<label for="building" class="form-label text-sm">[[register:building]] / 号楼</label>
+									<input type="number" class="form-control form-control-sm" name="building" id="building" 
+										   min="1" max="40" placeholder="1-40" required aria-describedby="building-notify">
+									<span class="register-feedback text-xs text-danger" id="building-notify" aria-live="polite"></span>
+								</div>
+								
+								<!-- Room Number / 室 -->
+								<div class="col-4">
+									<label for="room" class="form-label text-sm">[[register:room]] / 室</label>
+									<input type="number" class="form-control form-control-sm" name="room" id="room" 
+										   min="101" max="3204" placeholder="101-3204" required aria-describedby="room-notify">
+									<span class="register-feedback text-xs text-danger" id="room-notify" aria-live="polite"></span>
+								</div>
+							</div>
+							
+							<!-- Address Preview -->
+							<div class="mt-2">
+								<small class="text-muted">
+									<i class="fa fa-info-circle me-1"></i>
+									[[register:address-preview]] / 地址预览: <span id="address-preview" class="fw-bold text-primary">请选择房间信息</span>
+								</small>
+							</div>
+							
+							<div class="form-text text-xs mt-1">
+								[[register:residential-info-help]] / 请准确填写您的房间信息，管理员将根据此信息验证您的业主身份
+							</div>
+						</div>
+
 						{{{ each regFormEntry }}}
 						<div class="mb-2 regFormEntry d-flex flex-column gap-2 {./styleName}">
 							<label for="{./inputId}">{./label}</label>

@@ -68,6 +68,7 @@
 	"users.joined": "注册时间",
 	"users.last-online": "最后在线",
 	"users.banned": "封禁",
+	"users.address": "地址",
 
 	"create.username": "用户名",
 	"create.email": "电子邮件",
@@ -148,5 +149,7 @@
 	"export-users-completed": "用户列表已被导出为 CSV 文件，点击以下载。",
 	"email": "Email",
 	"password": "密码",
-	"manage": "管理"
+	"manage": "管理",
+	"residential-info": "业主信息",
+	"change-address": "更改地址"
 }

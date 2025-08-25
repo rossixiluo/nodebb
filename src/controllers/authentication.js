@@ -20,6 +20,43 @@ const sockets = require('../socket.io');
 
 const authenticationController = module.exports;
 
+function validateResidentialInfo(userData) {
+	const phase = parseInt(userData.phase);
+	const building = parseInt(userData.building);
+	const room = parseInt(userData.room);
+
+	// Validate phase
+	if (!phase || ![1, 2, 3].includes(phase)) {
+		throw new Error('请选择有效的期数 (1-3) / Please select a valid phase (1-3)');
+	}
+
+	// Validate building
+	if (!building || building < 1 || building > 40) {
+		throw new Error('号楼必须在1-40范围内 / Building must be between 1-40');
+	}
+
+	// Validate room
+	if (!room || room < 101 || room > 3204) {
+		throw new Error('室号必须在101-3204范围内 / Room must be between 101-3204');
+	}
+
+	// Additional room validation - check floor
+	const roomStr = String(room);
+	if (roomStr.length < 3 || roomStr.length > 4) {
+		throw new Error('室号格式不正确 / Invalid room number format');
+	}
+
+	const floor = parseInt(roomStr.substring(0, roomStr.length - 2));
+	if (floor < 1 || floor > 32) {
+		throw new Error('楼层必须在1-32范围内 / Floor must be between 1-32');
+	}
+
+	// Generate address format: Phase-Building-Room (e.g., 3-07-0301)
+	const paddedBuilding = String(building).padStart(2, '0');
+	const paddedRoom = String(room).padStart(4, '0');
+	userData.address = `${phase}-${paddedBuilding}-${paddedRoom}`;
+}
+
 async function registerAndLoginUser(req, res, userData) {
 	if (!userData.hasOwnProperty('email')) {
 		userData.updateEmail = true;
@@ -109,6 +146,9 @@ authenticationController.register = async function (req, res) {
 		user.isPasswordValid(userData.password);
 
 		await plugins.hooks.fire('filter:password.check', { password: userData.password, uid: 0, userData: userData });
+
+		// Validate residential information
+		validateResidentialInfo(userData);
 
 		res.locals.processLogin = true; // set it to false in plugin if you wish to just register only
 		await plugins.hooks.fire('filter:register.check', { req: req, res: res, userData: userData });

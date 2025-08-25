@@ -197,6 +197,42 @@ User.exportUsersCSV = async function (socket, data) {
 	}, 0);
 };
 
+User.setUserField = async function (socket, data) {
+	if (!data || !data.uid || !data.field) {
+		throw new Error('[[error:invalid-data]]');
+	}
+
+	const uid = parseInt(data.uid, 10);
+	if (!uid) {
+		throw new Error('[[error:invalid-uid]]');
+	}
+
+	// Validate that the user exists
+	const exists = await user.exists(uid);
+	if (!exists) {
+		throw new Error('[[error:no-user]]');
+	}
+
+	// Only allow setting specific fields for security
+	const allowedFields = ['address'];
+	if (!allowedFields.includes(data.field)) {
+		throw new Error('[[error:not-allowed]]');
+	}
+
+	// Set the user field
+	await user.setUserField(uid, data.field, data.value);
+
+	// Log the event
+	await events.log({
+		type: 'user-setField',
+		uid: socket.uid,
+		targetUid: uid,
+		field: data.field,
+		value: data.value,
+		ip: socket.ip,
+	});
+};
+
 User.saveCustomFields = async function (socket, fields) {
 	const userFields = await user.getUserFieldWhitelist();
 	for (const field of fields) {

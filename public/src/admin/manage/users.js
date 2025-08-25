@@ -406,6 +406,177 @@ define('admin/manage/users', [
 			});
 		});
 
+		$('.change-address').on('click', function () {
+			const uids = getSelectedUids();
+			if (uids.length !== 1) {
+				return alerts.error('请选择单个用户以更改其地址 / Please select a single user to change address');
+			}
+
+			const uid = uids[0];
+			const currentRow = $('.users-table [component="user/select/single"]:checked').parents('.user-row');
+			const currentAddress = currentRow.find('.badge').text().trim();
+			
+			const modal = bootbox.dialog({
+				message: `
+					<div class="residential-info-form">
+						<h5 class="mb-3">
+							<i class="fa fa-home me-2"></i>
+							业主信息 / Residential Information
+						</h5>
+						
+						<div class="alert alert-info">
+							<i class="fa fa-info-circle me-2"></i>
+							当前地址 / Current Address: <strong>${currentAddress === '未设置' ? '未设置 / Not set' : currentAddress}</strong>
+						</div>
+						
+						<div class="row g-2">
+							<!-- Phase / 期 -->
+							<div class="col-4">
+								<label for="admin-phase" class="form-label">期 / Phase</label>
+								<select class="form-select" id="admin-phase" required>
+									<option value="">选择期数</option>
+									<option value="1">1期</option>
+									<option value="2">2期</option>
+									<option value="3">3期</option>
+								</select>
+							</div>
+							
+							<!-- Building / 号楼 -->
+							<div class="col-4">
+								<label for="admin-building" class="form-label">号楼 / Building</label>
+								<input type="number" class="form-control" id="admin-building" 
+									   min="1" max="40" placeholder="1-40" required>
+							</div>
+							
+							<!-- Room Number / 室 -->
+							<div class="col-4">
+								<label for="admin-room" class="form-label">室 / Room</label>
+								<input type="number" class="form-control" id="admin-room" 
+									   min="101" max="3204" placeholder="101-3204" required>
+							</div>
+						</div>
+						
+						<!-- Address Preview -->
+						<div class="mt-3">
+							<label class="form-label">地址预览 / Address Preview:</label>
+							<div class="alert alert-light" id="admin-address-preview">
+								请填写房间信息 / Please fill in room information
+							</div>
+						</div>
+
+						<div class="mt-3">
+							<div class="form-check">
+								<input class="form-check-input" type="checkbox" id="clear-address">
+								<label class="form-check-label" for="clear-address">
+									清除地址 / Clear Address
+								</label>
+							</div>
+						</div>
+					</div>
+				`,
+				title: '[[admin/manage/users:change-address]]',
+				size: 'large',
+				onEscape: true,
+				buttons: {
+					cancel: {
+						label: '[[admin/manage/users:alerts.button-cancel]]',
+						className: 'btn-link',
+					},
+					change: {
+						label: '[[admin/manage/users:alerts.button-change]]',
+						className: 'btn-primary',
+						callback: function () {
+							const clearAddress = modal.find('#clear-address').is(':checked');
+							let newAddress = '';
+							
+							if (!clearAddress) {
+								const phase = modal.find('#admin-phase').val();
+								const building = modal.find('#admin-building').val();
+								const room = modal.find('#admin-room').val();
+								
+								if (!phase || !building || !room) {
+									alerts.error('请填写完整的房间信息 / Please fill in complete room information');
+									return false;
+								}
+								
+								// Validate ranges
+								const buildingNum = parseInt(building);
+								const roomNum = parseInt(room);
+								
+								if (buildingNum < 1 || buildingNum > 40) {
+									alerts.error('号楼必须在1-40范围内 / Building must be between 1-40');
+									return false;
+								}
+								
+								if (roomNum < 101 || roomNum > 3204) {
+									alerts.error('室号必须在101-3204范围内 / Room must be between 101-3204');
+									return false;
+								}
+								
+								// Generate address
+								const paddedBuilding = String(buildingNum).padStart(2, '0');
+								const paddedRoom = String(roomNum).padStart(4, '0');
+								newAddress = `${phase}-${paddedBuilding}-${paddedRoom}`;
+							}
+							
+							// Send to server
+							socket.emit('admin.user.setUserField', {
+								uid: uid,
+								field: 'address',
+								value: newAddress
+							}, function (err) {
+								if (err) {
+									return alerts.error(err.message);
+								}
+								
+								// Update UI
+								const badge = currentRow.find('.badge');
+								if (newAddress) {
+									badge.removeClass('text-bg-secondary').addClass('text-bg-primary').text(newAddress);
+								} else {
+									badge.removeClass('text-bg-primary').addClass('text-bg-secondary').text('未设置');
+								}
+								
+								alerts.success('地址已更新 / Address updated successfully');
+								modal.modal('hide');
+								unselectAll();
+							});
+							
+							return false;
+						},
+					},
+				},
+			});
+
+			// Add real-time address preview
+			modal.find('#admin-phase, #admin-building, #admin-room').on('input change', function() {
+				const phase = modal.find('#admin-phase').val();
+				const building = modal.find('#admin-building').val();
+				const room = modal.find('#admin-room').val();
+				const preview = modal.find('#admin-address-preview');
+				
+				if (phase && building && room) {
+					const paddedBuilding = String(building).padStart(2, '0');
+					const paddedRoom = String(room).padStart(4, '0');
+					const address = `${phase}-${paddedBuilding}-${paddedRoom}`;
+					preview.removeClass('alert-light').addClass('alert-primary').text(address);
+				} else {
+					preview.removeClass('alert-primary').addClass('alert-light').text('请填写房间信息 / Please fill in room information');
+				}
+			});
+
+			// Parse current address if exists
+			if (currentAddress && currentAddress !== '未设置') {
+				const parts = currentAddress.split('-');
+				if (parts.length === 3) {
+					modal.find('#admin-phase').val(parts[0]);
+					modal.find('#admin-building').val(parseInt(parts[1]));
+					modal.find('#admin-room').val(parseInt(parts[2]));
+					modal.find('#admin-phase, #admin-building, #admin-room').trigger('change');
+				}
+			}
+		});
+
 		$('.change-password').on('click', async function () {
 			const uids = getSelectedUids();
 			if (!uids.length) {

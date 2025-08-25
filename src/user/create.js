@@ -115,6 +115,11 @@ module.exports = function (User) {
 				subject: `[[email:welcome-to, ${meta.config.title || meta.config.browserTitle || 'NodeBB'}]]`,
 			}).catch(err => winston.error(`[user.create] Validation email failed to send\n[emailer.send] ${err.stack}`));
 		}
+		// Store residential address if provided
+		if (data.address) {
+			await User.setUserField(userData.uid, 'address', data.address);
+		}
+
 		if (userNameChanged) {
 			await User.notifications.sendNameChangeNotification(userData.uid, userData.username);
 		}

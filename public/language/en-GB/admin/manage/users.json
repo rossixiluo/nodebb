@@ -68,6 +68,7 @@
 	"users.joined": "joined",
 	"users.last-online": "last online",
 	"users.banned": "banned",
+	"users.address": "address",
 
 	"create.username": "User Name",
 	"create.email": "Email",
@@ -148,5 +149,7 @@
 	"export-users-completed": "Users exported as csv, click here to download.",
 	"email": "Email",
 	"password": "Password",
-	"manage": "Manage"
+	"manage": "Manage",
+	"residential-info": "Residential Information",
+	"change-address": "Change Address"
 }

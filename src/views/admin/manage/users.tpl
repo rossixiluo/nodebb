@@ -48,6 +48,11 @@
 
 						<li><hr class="dropdown-divider"></li>
 
+						<li><h6 class="dropdown-header">[[admin/manage/users:residential-info]]</h6></li>
+						<li><a href="#" class="dropdown-item rounded-1 change-address" role="menuitem"><i class="text-secondary fa fa-fw fa-home"></i> [[admin/manage/users:change-address]]</a></li>
+
+						<li><hr class="dropdown-divider"></li>
+
 						<li><h6 class="dropdown-header">[[admin/manage/users:password]]</h6></li>
 						<li><a href="#" class="dropdown-item rounded-1 change-password" role="menuitem"><i class="text-secondary fa fa-fw fa-key"></i> [[admin/manage/users:change-password]]</a></li>
 						<li><a href="#" class="dropdown-item rounded-1 password-reset-email" role="menuitem"><i class="text-secondary fa fa-fw fa-envelope-open-text"></i> [[admin/manage/users:password-reset-email]]</a></li>
@@ -108,6 +113,7 @@
 							<th class="text-muted">[[admin/manage/users:users.username]]</th>
 							<th class="text-muted">[[admin/manage/users:users.email]]</th>
 							<th class="text-muted">[[admin/manage/users:users.ip]]</th>
+							<th class="text-muted">[[admin/manage/users:users.address]]</th>
 							<th data-sort="postcount" class="text-end pointer text-nowrap">[[admin/manage/users:users.postcount]] {{{if sort_postcount}}}<i class="fa fa-sort-{{{if reverse}}}down{{{else}}}up{{{end}}}">{{{end}}}</th>
 							<th data-sort="reputation" class="text-end pointer text-nowrap">[[admin/manage/users:users.reputation]] {{{if sort_reputation}}}<i class="fa fa-sort-{{{if reverse}}}down{{{else}}}up{{{end}}}">{{{end}}}</th>
 							<th data-sort="flags" class="text-end pointer text-nowrap">[[admin/manage/users:users.flags]] {{{if sort_flags}}}<i class="fa fa-sort-{{{if reverse}}}down{{{else}}}up{{{end}}}">{{{end}}}</th>
@@ -169,6 +175,11 @@
 									</ul>
 								</div>
 								{{{ end }}}
+							</td>
+							<td class="text-nowrap">
+								<span class="badge {{{ if users.address }}}text-bg-primary{{{ else }}}text-bg-secondary{{{ end }}}" title="业主地址 / Residential Address">
+									{{{ if users.address }}}{users.address}{{{ else }}}未设置{{{ end }}}
+								</span>
 							</td>
 							<td class="text-end">{formattedNumber(users.postcount)}</td>
 							<td class="text-end" component="user/reputation" data-uid="{users.uid}">{formattedNumber(users.reputation)}</td>

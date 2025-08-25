@@ -1,6 +1,6 @@
 [
     {
-        "name": "Announcements",
+        "name": "社区公告",
         "description": "Announcements regarding our community",
         "descriptionParsed": "<p>Announcements regarding our community</p>\n",
         "bgColor": "#fda34b",
@@ -9,7 +9,7 @@
         "order": 1
     },
     {
-        "name": "General Discussion",
+        "name": "议题讨论",
         "description": "A place to talk about whatever you want",
         "descriptionParsed": "<p>A place to talk about whatever you want</p>\n",
         "bgColor": "#59b3d0",
@@ -18,7 +18,7 @@
         "order": 2
     },
     {
-        "name": "Blogs",
+        "name": "成员日志",
         "description": "Blog posts from individual members",
         "descriptionParsed": "<p>Blog posts from individual members</p>\n",
         "bgColor": "#86ba4b",
@@ -27,7 +27,7 @@
         "order": 4
     },
     {
-        "name": "Comments & Feedback",
+        "name": "评论和反馈",
         "description": "Got a question? Ask away!",
         "descriptionParsed": "<p>Got a question? Ask away!</p>\n",
         "bgColor": "#e95c5a",
